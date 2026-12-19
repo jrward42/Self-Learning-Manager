@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curio — Personal Self-Learning Degree Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar no-print" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🎓</div>
+        <div>
+          <div class="brand-name">Curio</div>
+          <div class="brand-sub">Self-Learning Studio</div>
+        </div>
+      </div>
+
+      <!-- Profile Card in Sidebar -->
+      <button type="button" id="sidebar-profile-btn" class="sidebar-profile" title="Edit learner profile">
+        <span id="sidebar-avatar" class="avatar-circle">✨</span>
+        <span class="sidebar-profile-meta">
+          <span id="sidebar-name" class="sidebar-profile-name">Create Profile</span>
+          <span id="sidebar-title" class="sidebar-profile-title">Independent Scholar</span>
+        </span>
+      </button>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item is-active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">🏛️</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="library">
+          <span class="nav-icon" aria-hidden="true">📚</span>
+          <span>Library</span>
+        </button>
+        <button type="button" class="nav-item" data-view="roadmap">
+          <span class="nav-icon" aria-hidden="true">🗺️</span>
+          <span>Curriculum Roadmap</span>
+        </button>
+        <button type="button" class="nav-item" data-view="transcript">
+          <span class="nav-icon" aria-hidden="true">📜</span>
+          <span>Transcript &amp; Diploma</span>
+        </button>
+        <button type="button" class="nav-item" data-view="logs">
+          <span class="nav-icon" aria-hidden="true">⏱️</span>
+          <span>Study Log</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-header">
+        <span>Learning Paths</span>
+        <button type="button" id="sidebar-add-path" class="icon-btn" title="New Learning Path" aria-label="New Learning Path">+</button>
+      </div>
+      <div id="sidebar-paths" class="sidebar-paths">
+        <!-- Dynamically populated -->
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="theme-toggle" class="btn btn-ghost btn-sm" title="Toggle light/dark theme">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+        <button type="button" id="open-settings-btn" class="btn btn-ghost btn-sm" title="Backup & Settings">
+          <span aria-hidden="true">⚙️</span>
+          <span>Backup</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Mobile Header -->
+      <header class="mobile-header no-print">
+        <button type="button" id="mobile-menu-btn" class="icon-btn" aria-label="Toggle Menu">☰</button>
+        <span class="brand-name">Curio</span>
+        <button type="button" id="mobile-theme-btn" class="icon-btn" aria-label="Toggle Theme">🌙</button>
+      </header>
+
+      <div id="view-container" class="view-container">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Module Detail Drawer -->
+  <aside id="module-drawer" class="drawer no-print" aria-hidden="true" aria-label="Module Workspace">
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-module-title">
+      <div class="drawer-header">
+        <div>
+          <div id="drawer-breadcrumb" class="eyebrow">CLASS CODE · MODULE</div>
+          <h2 id="drawer-module-title" class="drawer-title">Module Title</h2>
+        </div>
+        <div class="drawer-header-actions">
+          <button type="button" id="drawer-edit-module" class="btn btn-ghost btn-sm">Edit</button>
+          <button type="button" id="drawer-close" class="icon-btn" aria-label="Close module panel">✕</button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <div class="module-status-bar">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="drawer-complete-toggle">
+            <span id="drawer-complete-label">Mark module complete</span>
+          </label>
+          <span id="drawer-time-badge" class="badge badge-neutral">0m logged</span>
+        </div>
+
+        <!-- Module Syllabus & Assigned Readings (populated if present) -->
+        <section id="drawer-syllabus-section" class="drawer-section hidden">
+          <div class="section-row">
+            <h3>Module Syllabus &amp; Assigned Readings</h3>
+          </div>
+          <div id="drawer-syllabus-content" class="drawer-syllabus-card"></div>
+        </section>
+
+        <!-- Notes Section -->
+        <section class="drawer-section">
+          <div class="section-row">
+            <h3>Notes &amp; Takeaways</h3>
+            <span id="notes-save-status" class="muted-xs">Saved automatically</span>
+          </div>
+          <textarea id="drawer-notes" class="textarea" rows="6" placeholder="Jot down key concepts, questions, project ideas, or reflections..."></textarea>
+        </section>
+
+        <!-- Resources Section -->
+        <section class="drawer-section">
+          <div class="section-row">
+            <h3>Resources &amp; Links</h3>
+          </div>
+          <div id="drawer-resources-list" class="resource-list"></div>
+          <form id="add-resource-form" class="inline-form">
+            <input type="text" id="resource-title" class="input" placeholder="Resource title (e.g. MIT Lecture 1)" required>
+            <input type="url" id="resource-url" class="input" placeholder="https://... (optional)">
+            <div class="inline-form-row">
+              <select id="resource-type" class="select">
+                <option value="article">Article</option>
+                <option value="video">Video</option>
+                <option value="book">Book</option>
+                <option value="course">Course</option>
+                <option value="project">Project</option>
+                <option value="other">Other</option>
+              </select>
+              <button type="submit" class="btn btn-secondary btn-sm">Add Resource</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Study Sessions Section -->
+        <section class="drawer-section">
+          <div class="section-row">
+            <h3>Study Sessions</h3>
+          </div>
+          <form id="add-log-form" class="inline-form">
+            <div class="inline-form-row equal-cols">
+              <input type="date" id="log-date" class="input" required>
+              <input type="number" id="log-minutes" class="input" min="1" max="1440" placeholder="Minutes (e.g. 45)" required>
+            </div>
+            <input type="text" id="log-reflection" class="input" placeholder="What did you explore or build? (optional)">
+            <button type="submit" class="btn btn-primary btn-sm">Log Session</button>
+          </form>
+          <div id="drawer-logs-list" class="log-list"></div>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Native Modals -->
+  <!-- Profile Modal -->
+  <dialog id="profile-modal" class="modal">
+    <form id="profile-form" class="modal-card">
+      <div class="modal-header">
+        <h2 id="profile-modal-title">Learner Profile</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="profile-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="field">
+            <span>Your Name *</span>
+            <input type="text" id="profile-name" class="input" placeholder="e.g. Jordan Taylor" required>
+          </label>
+          <label class="field">
+            <span>Scholar Title</span>
+            <input type="text" id="profile-title" class="input" placeholder="e.g. Independent Scholar, Curious Polymath">
+          </label>
+        </div>
+        <label class="field">
+          <span>Learning Motto / Bio</span>
+          <textarea id="profile-bio" class="textarea" rows="2" placeholder="Learning purely for the joy of discovery..."></textarea>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Avatar Emoji</span>
+            <input type="text" id="profile-avatar" class="input" maxlength="4" placeholder="🦉">
+          </label>
+          <label class="field">
+            <span>Weekly Study Goal (hours)</span>
+            <input type="number" id="profile-goal" class="input" min="0" max="100" step="0.5" placeholder="5">
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="profile-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Learning Path Modal -->
+  <dialog id="path-modal" class="modal">
+    <form id="path-form" class="modal-card">
+      <div class="modal-header">
+        <h2 id="path-modal-title">New Learning Path</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="path-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="path-id">
+        <label class="field">
+          <span>Path / Degree Title *</span>
+          <input type="text" id="path-title" class="input" placeholder="e.g. Creative Coding &amp; Generative Art" required>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Degree Style</span>
+            <select id="path-degree-type" class="select">
+              <option value="Self-Designed B.A.">Self-Designed B.A.</option>
+              <option value="Self-Designed B.S.">Self-Designed B.S.</option>
+              <option value="Independent M.A.">Independent M.A.</option>
+              <option value="Independent M.S.">Independent M.S.</option>
+              <option value="Fellowship">Fellowship</option>
+              <option value="Certificate">Certificate</option>
+              <option value="Passion Track">Passion Track</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Icon Emoji</span>
+            <input type="text" id="path-icon" class="input" maxlength="4" placeholder="🎨">
+          </label>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Accent Color</span>
+            <select id="path-color" class="select">
+              <option value="emerald">Forest Emerald</option>
+              <option value="gold">Scholar Gold</option>
+              <option value="indigo">Oxford Indigo</option>
+              <option value="terracotta">Terracotta</option>
+              <option value="plum">Royal Plum</option>
+              <option value="teal">Deep Teal</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Target Completion (optional)</span>
+            <input type="month" id="path-target-date" class="input">
+          </label>
+        </div>
+        <label class="field">
+          <span>Description / Vision</span>
+          <textarea id="path-description" class="textarea" rows="3" placeholder="What do you hope to explore, understand, or create along this path?"></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="delete-path-btn" class="btn btn-danger-ghost hidden">Delete Path</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" data-close-modal="path-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Learning Path</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Class Modal -->
+  <dialog id="class-modal" class="modal">
+    <form id="class-form" class="modal-card">
+      <div class="modal-header">
+        <h2 id="class-modal-title">Add Class</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="class-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="class-path-id">
+        <input type="hidden" id="class-id">
+        <div class="form-grid">
+          <label class="field">
+            <span>Course Code *</span>
+            <input type="text" id="class-code" class="input mono" placeholder="e.g. ART 101" required>
+          </label>
+          <label class="field">
+            <span>Credits</span>
+            <input type="number" id="class-credits" class="input" min="0" max="20" step="0.5" value="3" required>
+          </label>
+        </div>
+        <label class="field">
+          <span>Class Title *</span>
+          <input type="text" id="class-title" class="input" placeholder="e.g. Foundations of Color &amp; Composition" required>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Curriculum Tier / Stage</span>
+            <select id="class-tier" class="select">
+              <option value="Foundations">Foundations (100-Level)</option>
+              <option value="Core">Core (200-Level)</option>
+              <option value="Electives">Electives (300-Level)</option>
+              <option value="Capstone">Capstone (400-Level)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Mastery / Grade (optional)</span>
+            <select id="class-grade" class="select">
+              <option value="">Ungraded / In Progress</option>
+              <option value="A+">A+ (4.0 — Mastery)</option>
+              <option value="A">A (4.0 — Excellent)</option>
+              <option value="A-">A- (3.7 — Strong)</option>
+              <option value="B+">B+ (3.3 — Solid)</option>
+              <option value="B">B (3.0 — Good)</option>
+              <option value="B-">B- (2.7 — Developing)</option>
+              <option value="C+">C+ (2.3 — Familiar)</option>
+              <option value="Pass">Pass (Audited / For Fun)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Syllabus / Summary</span>
+          <textarea id="class-description" class="textarea" rows="3" placeholder="What does this class cover?"></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="delete-class-btn" class="btn btn-danger-ghost hidden">Delete Class</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" data-close-modal="class-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Class</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Module Modal -->
+  <dialog id="module-modal" class="modal">
+    <form id="module-form" class="modal-card">
+      <div class="modal-header">
+        <h2 id="module-modal-title">Add Module</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="module-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="module-path-id">
+        <input type="hidden" id="module-class-id">
+        <input type="hidden" id="module-id">
+        <label class="field">
+          <span>Module Title *</span>
+          <input type="text" id="module-title" class="input" placeholder="e.g. Week 1: Light, Shadow &amp; Value Studies" required>
+        </label>
+        <label class="field">
+          <span>Initial Notes (optional)</span>
+          <textarea id="module-notes" class="textarea" rows="3" placeholder="Reading list, goals, or key questions for this module..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="delete-module-btn" class="btn btn-danger-ghost hidden">Delete Module</button>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" data-close-modal="module-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Module</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Settings & Backup Modal -->
+  <dialog id="settings-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Backup &amp; Data</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="settings-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">All your learning paths, notes, resources, and study logs are stored locally in your browser. Export a JSON backup anytime to move devices or keep a snapshot.</p>
+        <div class="settings-actions">
+          <div class="settings-row">
+            <div>
+              <strong>Export Backup</strong>
+              <div class="muted-xs">Download your profile and all learning paths as a JSON file.</div>
+            </div>
+            <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">Export JSON</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <strong>Import Backup</strong>
+              <div class="muted-xs">Restore from a previously exported Curio JSON file.</div>
+            </div>
+            <label class="btn btn-secondary btn-sm file-btn">
+              Import JSON
+              <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div>
+              <strong>Add Sample Degree</strong>
+              <div class="muted-xs">Add an editable example path ("B.A. in Creative Computing") to explore features.</div>
+            </div>
+            <button type="button" id="load-sample-btn" class="btn btn-ghost btn-sm">Add Sample</button>
+          </div>
+          <div class="settings-row danger-row">
+            <div>
+              <strong>Reset All Data</strong>
+              <div class="muted-xs">Permanently clear your local profile and all learning paths.</div>
+            </div>
+            <button type="button" id="reset-all-btn" class="btn btn-danger-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="settings-modal">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Adopt Single Class Modal -->
+  <dialog id="adopt-class-modal" class="modal">
+    <form id="adopt-class-form" class="modal-card">
+      <div class="modal-header">
+        <h2>Add Class to Learning Path</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="adopt-class-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="adopt-lib-path-id">
+        <input type="hidden" id="adopt-lib-class-id">
+        <p id="adopt-class-summary" class="muted" style="margin-bottom:14px;"></p>
+        <label class="field">
+          <span>Choose Destination Learning Path</span>
+          <select id="adopt-target-path" class="select" required></select>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="adopt-class-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Class</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Syllabus & Content Links Modal -->
+  <dialog id="syllabus-modal" class="modal modal-wide">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="syllabus-modal-eyebrow" class="eyebrow">COURSE SYLLABUS</div>
+          <h2 id="syllabus-modal-title">Class Syllabus</h2>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal="syllabus-modal" aria-label="Close">✕</button>
+      </div>
+      <div id="syllabus-modal-body" class="modal-body">
+        <!-- Dynamically rendered by app.js -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="syllabus-adopt-btn" class="btn btn-primary hidden">+ Add Class to My Path</button>
+        <button type="button" class="btn btn-secondary" data-close-modal="syllabus-modal">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast-region" class="toast-region no-print" aria-live="polite"></div>
+
+  <script src="store.js" defer></script>
+  <script src="library.js" defer></script>
+  <script src="catalog-archeology-ext.js" defer></script>
+  <script src="catalog-botany.js" defer></script>
+  <script src="catalog-arthistory.js" defer></script>
+  <script src="catalog-arthistory-ext.js" defer></script>
+  <script src="catalog-oceanography.js" defer></script>
+  <script src="catalog-psychology.js" defer></script>
+  <script src="catalog-psychiatry.js" defer></script>
+  <script src="catalog-linguistics.js" defer></script>
+  <script src="catalog-genetics.js" defer></script>
+  <script src="catalog-master-gardener.js" defer></script>
+  <script src="catalog-ca-naturalist.js" defer></script>
+  <script src="enrich-archeology.js" defer></script>
+  <script src="enrich-botany.js" defer></script>
+  <script src="enrich-arthistory.js" defer></script>
+  <script src="enrich-oceanography.js" defer></script>
+  <script src="videos-humanities.js" defer></script>
+  <script src="videos-sciences.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
